@@ -240,9 +240,9 @@ class Disciple_Tools_Setup_Wizard_Tab
               <?php else : ?>
                 <td>
                   <?php if ( $value[0] == '{' ): ?>
-                    <textarea id="<?php echo esc_html( $key ) ?>input" name=<?php echo esc_html( $key ) ?>><?php echo esc_attr( $value ) ?></textarea>
+                    <textarea id="<?php echo esc_html( $key ) ?>input" name="<?php echo esc_attr( $key ) ?>"><?php echo esc_attr( $value ) ?></textarea>
                   <?php else : ?>
-                    <input type="text"id="<?php echo esc_html( $key ) ?>input"  name=<?php echo esc_html( $key ) ?> value="<?php echo esc_html( $value ) ?>" />
+                    <input type="text"id="<?php echo esc_html( $key ) ?>input"  name="<?php echo esc_attr( $key ) ?>" value="<?php echo esc_html( $value ) ?>" />
                   <?php endif; ?>
                 </td>
                 <td>
