@@ -37,6 +37,10 @@ function step_status( $step ) {
         foreach ( $options as $option ) {
             $key = $option['key'];
             $value = $option['value'];
+            if ( !disciple_tools_setup_wizard_can_manage_option( $key ) ) {
+                $complete = false;
+                break;
+            }
             $db_value = get_option( $key );
             if ( $value != $db_value ) {
                 $complete = false;
@@ -207,7 +211,8 @@ class Disciple_Tools_Setup_Wizard_Tab
           <?php foreach ( $options as $option ):
                 $key = $option['key'];
                 $value = $option['value'];
-                $db_value = get_option( $key );
+                $can_manage = disciple_tools_setup_wizard_can_manage_option( $key );
+                $db_value = $can_manage ? get_option( $key ) : '';
                 if ( gettype( $value ) == 'array' ){
                     $value = json_encode( $value, JSON_PRETTY_PRINT );
                 }
@@ -223,7 +228,11 @@ class Disciple_Tools_Setup_Wizard_Tab
                 <span id="<?php echo esc_html( $key ) ?>value"><?php echo esc_html( $db_value ); ?></span>
               </td>
 
-                <?php if ( $value == $db_value ): ?>
+                <?php if ( !$can_manage ): ?>
+                <td colspan="2">
+                    <?php esc_html_e( 'You are not allowed to view or change this option.', 'disciple-tools-setup-wizard' ); ?>
+                </td>
+              <?php elseif ( $value == $db_value ): ?>
                 <td></td>
                 <td>
                     <?php echo 'Done'; ?>
