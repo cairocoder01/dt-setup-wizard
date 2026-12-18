@@ -386,7 +386,7 @@ function saveConfig(config) {
 }
 function createMessageLi(content, context) {
   const message = document.createElement('li');
-  message.innerHTML = content;
+  message.textContent = content;
   if (context) {
     message.classList.add(context);
   }

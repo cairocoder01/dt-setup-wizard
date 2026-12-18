@@ -70,6 +70,20 @@ add_filter( 'dt_plugins', function ( $plugins ) {
 });
 
 /**
+ * Whether the current user may read or change an option through the wizard.
+ * Other options need the same rights as wp-admin/options.php.
+ */
+function disciple_tools_setup_wizard_can_manage_option( $key ) {
+    if ( in_array( $key, array( 'dt_setup_wizard_config', 'dt_setup_wizard_progress' ), true ) ) {
+        return current_user_can( 'manage_dt' );
+    }
+    if ( is_multisite() && !current_user_can( 'manage_network_options' ) ) {
+        return false;
+    }
+    return current_user_can( 'manage_options' );
+}
+
+/**
  * Singleton class for setting up the plugin.
  *
  * @since  0.1

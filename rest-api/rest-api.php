@@ -50,6 +50,9 @@ class Disciple_Tools_Setup_Wizard_Endpoints
         try {
             $params = $request->get_params();
             $key = sanitize_text_field( wp_unslash( $params['key'] ) );
+            if ( !disciple_tools_setup_wizard_can_manage_option( $key ) ) {
+                return new WP_Error( 'forbidden', __( 'You are not allowed to change this option.', 'disciple-tools-setup-wizard' ), array( 'status' => 403 ) );
+            }
             $value = $params['value'];
             $overwrite = key_exists( 'overwrite', $params )
                 ? filter_var( sanitize_key( wp_unslash( $params['overwrite'] ) ), FILTER_VALIDATE_BOOLEAN )
