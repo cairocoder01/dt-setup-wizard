@@ -1,3 +1,11 @@
+// WordPress reports a refused request as JSON with an error status
+async function parseApiResponse(response) {
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.message || response.statusText);
+  }
+  return data;
+}
 function sendApiRequest(endpoint, data, basePath) {
   const formData = new FormData();
   buildFormData(formData, data);
@@ -9,7 +17,7 @@ function sendApiRequest(endpoint, data, basePath) {
     headers: {
       "X-WP-Nonce": window.wpApiSettings.nonce,
     }
-  }).then((response) => response.json());
+  }).then(parseApiResponse);
 }
 function buildFormData (formData, data, parentKey) {
   if (data && typeof data === 'object' && !(data instanceof Date) && !(data instanceof File)) {
@@ -122,7 +130,7 @@ function installByUrl(pluginUrl) {
       headers: {
         "X-WP-Nonce": window.wpApiSettings.nonce,
       }
-    }).then((response) => response.json())
+    }).then(parseApiResponse)
       .then((success) => {
         // console.log('Successfully installed ' + slug, success);
         const sp1 = document.createElement("span");
@@ -214,10 +222,12 @@ function setOption(option) {
     .then((data) => {
       // console.log('Set option', data);
       showMessage(`Set option: ${option.key}`, 'success');
+      return true;
     })
     .catch((error) => {
       console.error('Error setting option', error);
       showMessage(`Error setting option: ${option.key}`, 'error');
+      return false;
     });
 }
 function parseOptionValue(value) {
@@ -240,7 +250,10 @@ function onClickOptionButton(event) {
         "value":parseOptionValue(formData.get(button))
       };
       setOption(option)
-      .then(() => {
+      .then((saved) => {
+        if (!saved) {
+          return;
+        }
         const sp1 = document.createElement("span");
         sp1.textContent = "Done";
         document.getElementById(option.key).replaceWith(sp1);
@@ -262,7 +275,10 @@ function onClickOptionButton(event) {
         value: entry[1],
       }))
       .forEach((option) => setOption(option)
-      .then(() => {
+      .then((saved) => {
+        if (!saved) {
+          return;
+        }
         const sp1 = document.createElement("span");
         sp1.textContent = "Done";
         document.getElementById(option.key).replaceWith(sp1);
